@@ -100,6 +100,7 @@ function open(p) {
   s.append(el("div", { className: "meta" }, [pill, " " + (p.date || "")]));
   s.append(el("strong", { textContent: p.name }));
   if (p.caption) s.append(el("div", { className: "box", textContent: p.caption }));
+  if (p.tags) { s.append(el("label", { textContent: "Tag / collaborate with" })); s.append(el("div", { className: "box", textContent: p.tags })); }
   if (p.feedback) { s.append(el("label", { textContent: "Previous feedback" })); s.append(el("div", { className: "box", textContent: p.feedback })); }
 
   const who = el("input", { placeholder: "Your name", value: localStorage.getItem("reviewer") || "" });
