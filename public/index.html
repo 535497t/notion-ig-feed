@@ -53,7 +53,7 @@ textarea{min-height:80px}
 <div id="modal"><div id="sheet"></div></div>
 
 <script>
-const KEY = new URLSearchParams(location.search).get("key") || decodeURIComponent((location.pathname.match(/^\/k\/([^\/]+)/) || [])[1] || "");
+const KEY = "MattyBSax-2002";
 const COLOR = {"Draft":"var(--Draft)","For review":"var(--Review)","Needs changes":"var(--Changes)","Approved":"var(--Approved)","Scheduled / Posted":"var(--Posted)"};
 const $ = (id) => document.getElementById(id);
 let posts = [];
