@@ -18,7 +18,7 @@ exports.handler = async (event) => {
         id: p.id,
         name: text(pr["Name"]?.title),
         date: pr["Post date"]?.date?.start || null,
-        status: pr["Mates Status"]?.status?.name || "Draft",
+        status: pr["Status"]?.status?.name || "Draft",
         caption: text(pr["Caption"]?.rich_text),
         notes: text(pr["Type, Notes"]?.rich_text),
         feedback: text(pr["Feedback"]?.rich_text),
