@@ -128,8 +128,12 @@ function open(p) {
   ok.onclick = () => send("Approved"); no.onclick = () => send("Needs changes");
   close.onclick = () => $("modal").classList.remove("open");
 
+ if (p.status === "Posted") {
+  s.append(el("div", { className: "meta", textContent: "This post is already posted, so it can’t be changed here." }), el("div", { className: "row" }, [close]));
+} else {
   s.append(el("label", { textContent: "Your name" }), who, el("label", { textContent: "Review" }), note, err,
     el("div", { className: "row" }, [ok, no]), el("div", { className: "row" }, [close]));
+}
   $("modal").classList.add("open");
 }
 
