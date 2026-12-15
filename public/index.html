@@ -101,6 +101,7 @@ function open(p) {
   s.append(el("strong", { textContent: p.name }));
   if (p.caption) s.append(el("div", { className: "box", textContent: p.caption }));
   if (p.tags) { s.append(el("label", { textContent: "Tag / collaborate with" })); s.append(el("div", { className: "box", textContent: p.tags })); }
+  if (p.music) { s.append(el("label", { textContent: "Music" })); s.append(el("div", { className: "box", textContent: p.music })); }
   if (p.feedback) { s.append(el("label", { textContent: "Previous feedback" })); s.append(el("div", { className: "box", textContent: p.feedback })); }
 
   const who = el("input", { placeholder: "Your name", value: localStorage.getItem("reviewer") || "" });
