@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed preview</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--card:#f2f2f4;--line:#e3e3e6;--accent:#1c1c1e;
+--Draft:#9a9aa0;--Review:#e6b800;--Changes:#e5484d;--Approved:#2fa84f;--Posted:#8b5e34}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#f2f2f4;--mut:#9a9aa0;--card:#262626;--line:#363636;--accent:#f2f2f4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:12px}
+#bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mut)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px}
+button.primary{background:var(--Approved);border-color:var(--Approved);color:#fff}
+button.warn{background:var(--Changes);border-color:var(--Changes);color:#fff}
+button:disabled{opacity:.5}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.tile{position:relative;aspect-ratio:3/4;padding:0;border:0;border-radius:2px;overflow:hidden;background:var(--card)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .ph{display:flex;height:100%;align-items:center;justify-content:center;padding:8px;font-size:12px;color:var(--mut);text-align:center}
+.dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#modal.open{display:flex}
+#sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+#sheet img{width:100%;max-height:50vh;object-fit:contain;background:var(--card);border-radius:10px}
+.meta{color:var(--mut);font-size:13px;margin:8px 0}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:12px}
+.box{white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+input,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+textarea{min-height:80px}
+.row{display:flex;gap:8px;margin-top:12px}.row button{flex:1}
+#err{color:var(--Changes);font-size:13px;margin-top:8px;min-height:16px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+</style>
+</head>
+<body>
+<main>
+  <div id="bar"><span id="info">Loading…</span><button id="refresh">Refresh</button></div>
+  <div id="grid"></div>
+  <div class="legend">
+    <span><i style="background:var(--Draft)"></i>Draft</span>
+    <span><i style="background:var(--Review)"></i>For review</span>
+    <span><i style="background:var(--Changes)"></i>Needs changes</span>
+    <span><i style="background:var(--Approved)"></i>Approved</span>
+    <span><i style="background:var(--Posted)"></i>Scheduled / Posted</span>
+  </div>
+</main>
+
+<div id="modal"><div id="sheet"></div></div>
+
+<script>
+const KEY = new URLSearchParams(location.search).get("key") || "";
+const COLOR = {"Draft":"var(--Draft)","For review":"var(--Review)","Needs changes":"var(--Changes)","Approved":"var(--Approved)","Scheduled / Posted":"var(--Posted)"};
+const $ = (id) => document.getElementById(id);
+let posts = [];
+
+const api = async (path, opts = {}) => {
+  const res = await fetch("/.netlify/functions/" + path, {
+    ...opts, headers: { "x-access-key": KEY, "Content-Type": "application/json" },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+};
+
+async function load() {
+  $("info").textContent = "Loading…";
+  try {
+    posts = (await api("posts")).posts;
+    $("info").textContent = posts.length + " newest posts";
+    render();
+  } catch (e) { $("info").textContent = e.message; }
+}
+
+function render() {
+  const g = $("grid"); g.replaceChildren();
+  posts.forEach((p) => {
+    const b = document.createElement("button"); b.className = "tile"; b.setAttribute("aria-label", p.name);
+    if (p.image) { const im = document.createElement("img"); im.src = p.image; im.alt = ""; b.appendChild(im); }
+    else { const d = document.createElement("div"); d.className = "ph"; d.textContent = p.name || "Untitled"; b.appendChild(d); }
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLOR[p.status] || COLOR.Draft; b.appendChild(dot);
+    b.onclick = () => open(p); g.appendChild(b);
+  });
+}
+
+function el(tag, props = {}, kids = []) {
+  const e = document.createElement(tag); Object.assign(e, props);
+  kids.forEach((k) => e.append(k)); return e;
+}
+
+function open(p) {
+  const s = $("sheet"); s.replaceChildren();
+  if (p.image) s.append(el("img", { src: p.image, alt: "" }));
+  const pill = el("span", { className: "pill", textContent: p.status });
+  pill.style.background = COLOR[p.status] || COLOR.Draft;
+  s.append(el("div", { className: "meta" }, [pill, " " + (p.date || "")]));
+  s.append(el("strong", { textContent: p.name }));
+  if (p.caption) s.append(el("div", { className: "box", textContent: p.caption }));
+  if (p.feedback) { s.append(el("label", { textContent: "Previous feedback" })); s.append(el("div", { className: "box", textContent: p.feedback })); }
+
+  const who = el("input", { placeholder: "Your name", value: localStorage.getItem("reviewer") || "" });
+  const note = el("textarea", { placeholder: "Write your review or requested changes…" });
+  const err = el("div", { id: "err" });
+  const ok = el("button", { className: "primary", textContent: "Approve" });
+  const no = el("button", { className: "warn", textContent: "Request changes" });
+  const close = el("button", { textContent: "Close" });
+
+  const send = async (status) => {
+    err.textContent = ""; ok.disabled = no.disabled = true;
+    try {
+      localStorage.setItem("reviewer", who.value);
+      await api("review", { method: "POST", body: JSON.stringify({ id: p.id, status, feedback: note.value, reviewer: who.value }) });
+      $("modal").classList.remove("open"); load();
+    } catch (e) { err.textContent = e.message; ok.disabled = no.disabled = false; }
+  };
+  ok.onclick = () => send("Approved"); no.onclick = () => send("Needs changes");
+  close.onclick = () => $("modal").classList.remove("open");
+
+  s.append(el("label", { textContent: "Your name" }), who, el("label", { textContent: "Review" }), note, err,
+    el("div", { className: "row" }, [ok, no]), el("div", { className: "row" }, [close]));
+  $("modal").classList.add("open");
+}
+
+$("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").classList.remove("open"); };
+$("refresh").onclick = load;
+load();
+</script>
+</body>
+</html>
