@@ -16,6 +16,8 @@ exports.handler = async (event) => {
     const parent = clean(page.parent?.data_source_id);
     if (parent !== clean(process.env.NOTION_DATA_SOURCE_ID))
       return json(403, { error: "Not a content plan post" });
+    if (page.properties["Status"]?.status?.name === "Posted")
+      return json(403, { error: "This post is already posted and can't be changed here" });
 
     const properties = { "Status": { status: { name: status } } };
 
