@@ -11,7 +11,6 @@ exports.handler = async (event) => {
     if (status === "Needs changes" && !String(feedback || "").trim())
       return json(400, { error: "Please add a note explaining the changes" });
 
-    // Only allow edits to pages that belong to the content plan database
     const page = await notion(`/pages/${id}`, "GET");
     const parent = clean(page.parent?.data_source_id);
     if (parent !== clean(process.env.NOTION_DATA_SOURCE_ID))
