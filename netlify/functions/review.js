@@ -17,7 +17,7 @@ exports.handler = async (event) => {
     if (parent !== clean(process.env.NOTION_DATA_SOURCE_ID))
       return json(403, { error: "Not a content plan post" });
 
-    const properties = { "Mates Status": { status: { name: status } } };
+    const properties = { "Status": { status: { name: status } } };
 
     const note = String(feedback || "").trim().slice(0, 1500);
     if (note) {
