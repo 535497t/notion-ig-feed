@@ -33,3 +33,4 @@ Notes
   for that client. Use a different site/key per client.
 - Image links from Notion expire after ~1 hour; Refresh reloads them.
 - Change POST_LIMIT (env var) to show more than 12 posts.
+
