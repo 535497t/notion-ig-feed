@@ -57,6 +57,12 @@ const KEY = "MattyBSax-2002";
 const COLOR = {"Draft":"var(--Draft)","For review":"var(--Review)","Needs changes":"var(--Changes)","Approved":"var(--Approved)","Posted":"var(--Posted)"};
 const $ = (id) => document.getElementById(id);
 let posts = [];
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(s) {
+  const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return "";
+  return `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` + (m[4] ? ` at ${m[4]}:${m[5]}` : "");
+}
 
 const api = async (path, opts = {}) => {
   const res = await fetch("/.netlify/functions/" + path, {
@@ -97,7 +103,7 @@ function open(p) {
   if (p.image) s.append(el("img", { src: p.image, alt: "" }));
   const pill = el("span", { className: "pill", textContent: p.status });
   pill.style.background = COLOR[p.status] || COLOR.Draft;
-  s.append(el("div", { className: "meta" }, [pill, " " + (p.date || "")]));
+  s.append(el("div", { className: "meta" }, [pill, " " + fmtDate(p.date)]));
   s.append(el("strong", { textContent: p.name }));
   if (p.caption) s.append(el("div", { className: "box", textContent: p.caption }));
   if (p.tags) { s.append(el("label", { textContent: "Tag / collaborate with" })); s.append(el("div", { className: "box", textContent: p.tags })); }
