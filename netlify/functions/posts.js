@@ -21,6 +21,7 @@ exports.handler = async (event) => {
         status: pr["Status"]?.status?.name || "Draft",
         caption: text(pr["Caption"]?.rich_text),
         tags: text(pr["Tags"]?.rich_text),
+        music: text(pr["Music"]?.rich_text),
         notes: text(pr["Type, Notes"]?.rich_text),
         feedback: text(pr["Feedback"]?.rich_text),
         image: file ? file.file?.url || file.external?.url || null : null,
