@@ -9,8 +9,3 @@
   for = "/*"
   [headers.values]
     Content-Security-Policy = "frame-ancestors *"
-    Referrer-Policy = "no-referrer"
-[[redirects]]
-  from = "/k/*"
-  to = "/index.html"
-  status = 200
